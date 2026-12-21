@@ -2,11 +2,14 @@ from __future__ import annotations
 
 import json
 import re
+import textwrap
 from pathlib import Path
 from typing import Any
 
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
+from matplotlib.colors import LinearSegmentedColormap
 
 # ---------------------------------------------------------------------
 # PATHS
@@ -14,14 +17,9 @@ import pandas as pd
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
-INPUT_FILE = (
-    PROJECT_ROOT
-    / "data"
-    / "processed"
-    / "WoS_classified_filtrirano_s_graform_POLAZNI_PODATCI_OBRISANI_unclassified.xlsx"
-)
+INPUT_FILE = PROJECT_ROOT / "data" / "processed" / "WoS_classified.xlsx"
 
-DICTIONARY_FILE = PROJECT_ROOT / "config" / "measurement_sources.json"
+DICTIONARY_FILE = Path(__file__).resolve().parent / "measurement_sources.json"
 
 PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
 TABLES_DIR = PROJECT_ROOT / "output" / "tables"
@@ -38,6 +36,10 @@ CATEGORY_BY_METHOD_OUTPUT = TABLES_DIR / "measurement_sources_by_modelling_categ
 UNSPECIFIED_OUTPUT = TABLES_DIR / "measurement_sources_unspecified.csv"
 
 FIGURE_OUTPUT = FIGURES_DIR / "measurement_source_categories.jpg"
+
+HEATMAP_OUTPUT = FIGURES_DIR / "measurement_sources_by_modelling_category_heatmap.jpg"
+
+HEATMAP_TABLE_OUTPUT = TABLES_DIR / "measurement_sources_by_modelling_category_share.csv"
 
 
 # ---------------------------------------------------------------------
@@ -67,6 +69,25 @@ PRECISE_CATEGORIES = [
 ]
 
 GENERIC_CATEGORY = "generic_observational_data"
+
+# Modelling categories shown in the heatmap, in display order.
+HEATMAP_MODELLING_CATEGORIES = [
+    "Physics-based",
+    "Statistical",
+    "Machine Learning",
+    "Hybrid",
+]
+
+# Single-hue sequential ramp (light = few publications, dark = many).
+HEATMAP_RAMP = [
+    "#cde2fb",
+    "#9ec5f4",
+    "#6da7ec",
+    "#3987e5",
+    "#256abf",
+    "#184f95",
+    "#0d366b",
+]
 
 
 # ---------------------------------------------------------------------
@@ -482,6 +503,161 @@ def create_figure(
     plt.close()
 
 
+def create_heatmap(
+    classified_df: pd.DataFrame,
+    dictionary: dict[str, dict[str, Any]],
+) -> None:
+    """
+    Create a heatmap of measurement sources by modelling category.
+
+    Cell colour is the share of publications in a modelling category
+    that mention the source, so that categories of different size can
+    be compared. Classification is multi-label, so rows do not sum to
+    100 %.
+    """
+    if FINAL_CATEGORY_COLUMN not in classified_df.columns:
+        print("\nFinal Category column was not found. Skipping heatmap.")
+        return
+
+    column_labels: list[str] = []
+    detected_columns: list[str] = []
+
+    for category_key in PRECISE_CATEGORIES + [GENERIC_CATEGORY]:
+        label = dictionary[category_key]["label"]
+        column_labels.append(label)
+        detected_columns.append(f"{label} Detected")
+
+    column_labels.append("No source identified")
+    detected_columns.append("No Measurement Source Identified")
+
+    counts = pd.DataFrame(index=HEATMAP_MODELLING_CATEGORIES, columns=column_labels)
+    totals = pd.Series(
+        {
+            modelling_category: int(
+                (classified_df[FINAL_CATEGORY_COLUMN] == modelling_category).sum()
+            )
+            for modelling_category in HEATMAP_MODELLING_CATEGORIES
+        }
+    )
+
+    for modelling_category in HEATMAP_MODELLING_CATEGORIES:
+        in_category = classified_df[FINAL_CATEGORY_COLUMN] == modelling_category
+
+        for label, detected_column in zip(column_labels, detected_columns):
+            detected = classified_df[detected_column].fillna(False).astype(bool)
+            counts.loc[modelling_category, label] = int((detected & in_category).sum())
+
+    counts = counts.astype(int)
+    shares = counts.div(totals, axis=0).mul(100)
+
+    # Order the precise sources by overall use in modelling publications;
+    # keep generic and "no source" as the last two columns.
+    precise_labels = column_labels[: len(PRECISE_CATEGORIES)]
+    precise_labels = sorted(
+        precise_labels,
+        key=lambda label: counts[label].sum(),
+        reverse=True,
+    )
+    ordered_labels = precise_labels + column_labels[len(PRECISE_CATEGORIES) :]
+
+    counts = counts[ordered_labels]
+    shares = shares[ordered_labels]
+
+    table_df = shares.round(1).copy()
+    table_df.insert(0, "Publications", totals)
+    table_df.index.name = "Modelling Category"
+    table_df.to_csv(HEATMAP_TABLE_OUTPUT, encoding="utf-8-sig")
+
+    # "No source identified" is much larger than any source and would
+    # compress the colour scale, so it is shown in neutral grey and kept
+    # off the scale.
+    no_source_label = "No source identified"
+
+    cmap = LinearSegmentedColormap.from_list("sequential_blue", HEATMAP_RAMP)
+    cmap.set_bad("#e9e8e4")
+    vmax = float(shares.drop(columns=no_source_label).to_numpy().max())
+
+    values = shares.to_numpy(dtype=float)
+    masked = np.ma.masked_array(
+        values,
+        mask=np.broadcast_to(shares.columns == no_source_label, values.shape),
+    )
+
+    fig, ax = plt.subplots(figsize=(14, 5.2))
+
+    mesh = ax.pcolormesh(
+        masked,
+        cmap=cmap,
+        vmin=0,
+        vmax=vmax,
+        edgecolors="white",
+        linewidth=2,
+    )
+
+    ax.invert_yaxis()
+
+    for row_index, modelling_category in enumerate(shares.index):
+        for column_index, label in enumerate(shares.columns):
+            share = shares.loc[modelling_category, label]
+            count = counts.loc[modelling_category, label]
+
+            on_scale = label != no_source_label
+            text_colour = "white" if on_scale and share > 0.55 * vmax else "#1f1f1f"
+
+            ax.text(
+                column_index + 0.5,
+                row_index + 0.5,
+                f"{share:.0f}%\n({count})",
+                ha="center",
+                va="center",
+                fontsize=9,
+                color=text_colour,
+            )
+
+    ax.set_xticks([index + 0.5 for index in range(len(shares.columns))])
+    ax.set_xticklabels(
+        [textwrap.fill(label, 16) for label in shares.columns],
+        fontsize=9,
+    )
+
+    ax.set_yticks([index + 0.5 for index in range(len(shares.index))])
+    ax.set_yticklabels(
+        [
+            f"{modelling_category}\n(n = {totals[modelling_category]:,})"
+            for modelling_category in shares.index
+        ],
+        fontsize=10,
+    )
+
+    ax.tick_params(length=0)
+
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+
+    ax.set_title(
+        "Meteorological data sources by modelling category\n"
+        "Share of publications in each modelling category "
+        "(one publication can use several sources; grey column is not on "
+        "the colour scale)",
+        fontsize=12,
+        loc="left",
+    )
+
+    colourbar = fig.colorbar(mesh, ax=ax, fraction=0.025, pad=0.02)
+    colourbar.set_label("% of publications in modelling category")
+    colourbar.outline.set_visible(False)
+
+    fig.tight_layout()
+
+    fig.savefig(
+        HEATMAP_OUTPUT,
+        dpi=300,
+        bbox_inches="tight",
+    )
+
+    plt.close(fig)
+
+
 # ---------------------------------------------------------------------
 # MAIN
 # ---------------------------------------------------------------------
@@ -569,6 +745,11 @@ def main() -> None:
     save_unspecified_publications(classified_df)
 
     create_figure(counts_df)
+
+    create_heatmap(
+        classified_df=classified_df,
+        dictionary=dictionary,
+    )
 
     identified_count = int(classified_df["Measurement Source Identified"].sum())
 

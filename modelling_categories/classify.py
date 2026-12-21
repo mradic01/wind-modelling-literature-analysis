@@ -13,8 +13,8 @@ import pandas as pd
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
-INPUT_FILE = PROJECT_ROOT / "data" / "raw" / "WoS.xlsx"
-CONFIG_FILE = PROJECT_ROOT / "config" / "categories.json"
+INPUT_FILE = Path(__file__).resolve().parent / "input" / "WoS.xlsx"
+CONFIG_FILE = Path(__file__).resolve().parent / "categories.json"
 
 PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
 OUTPUT_TABLES_DIR = PROJECT_ROOT / "output" / "tables"
@@ -63,6 +63,10 @@ def normalize_text(value: Any) -> str:
     text = text.replace("–", "-")
     text = text.replace("—", "-")
     text = text.replace("−", "-")
+
+    # Treat a hyphen between words as a space, so that spelling
+    # variants such as 'large-eddy' and 'large eddy' match.
+    text = re.sub(r"(?<=[a-z0-9])-(?=[a-z0-9])", " ", text)
 
     # Normalize whitespace.
     text = re.sub(r"\s+", " ", text)
@@ -115,9 +119,12 @@ def load_categories() -> dict[str, list[str]]:
     required_categories = {
         "physics_based",
         "statistical",
+        "statistical_priority",
         "machine_learning",
         "deep_learning",
         "explicit_hybrid",
+        "excluded",
+        "excluded_no_method",
     }
 
     missing_categories = required_categories.difference(categories)
@@ -213,6 +220,22 @@ def classify_record(
     treated as Hybrid unless the publication explicitly describes the
     approach as hybrid. This reduces false positives in comparative
     studies and review papers.
+
+    Records mentioning a statistical-priority term (the empirical
+    Horizontal Wind Model, HWM) are assigned to Statistical before any
+    other rule. HWM studies routinely mention geomagnetic storms, so
+    the exclusion list is only a fallback for records without them.
+
+    Explicit modelling evidence is evaluated before exclusion-context
+    evidence. Records whose abstract mentions an excluded topic
+    (e.g. cyclones, typhoons, storms) are assigned to Excluded only
+    when no modelling term was detected.
+
+    Records without any modelling term are assigned to Excluded when
+    they mention a no-method term (instruments, observation wording,
+    descriptive climatology). This list is only a fallback: the same
+    terms appear in many modelling studies, so it is never checked
+    before the modelling categories.
     """
     title = normalize_text(row.get(TITLE_COLUMN, ""))
     abstract = normalize_text(row.get(ABSTRACT_COLUMN, ""))
@@ -232,7 +255,15 @@ def classify_record(
         abstract=abstract,
         author_keywords=author_keywords,
         keywords_plus=keywords_plus,
-        terms=categories["statistical"],
+        terms=categories["statistical"] + categories["statistical_priority"],
+    )
+
+    priority_score, priority_terms = calculate_field_score(
+        title=title,
+        abstract=abstract,
+        author_keywords=author_keywords,
+        keywords_plus=keywords_plus,
+        terms=categories["statistical_priority"],
     )
 
     ml_score, ml_terms = calculate_field_score(
@@ -273,7 +304,33 @@ def classify_record(
     # abstract does not explicitly use the word "hybrid".
     physics_ml_combination = physics_detected and ml_detected
 
-    if explicit_hybrid_detected or physics_ml_combination:
+    statistical_priority_detected = priority_score > 0
+
+    # Exclusion context is checked against the abstract only, as a
+    # fallback for records without a statistical-priority term, and it
+    # is applied only when no modelling evidence is present (see below).
+    if statistical_priority_detected:
+        excluded_terms = []
+    else:
+        excluded_terms = find_matches(abstract, categories["excluded"])
+    excluded_detected = bool(excluded_terms)
+
+    no_method_score, no_method_terms = calculate_field_score(
+        title=title,
+        abstract=abstract,
+        author_keywords=author_keywords,
+        keywords_plus=keywords_plus,
+        terms=categories["excluded_no_method"],
+    )
+    no_method_detected = no_method_score > 0
+
+    if statistical_priority_detected:
+        final_category = "Statistical"
+        confidence = "High"
+        matched_terms = priority_terms
+        reason = "Uses the empirical Horizontal Wind Model (HWM)"
+
+    elif explicit_hybrid_detected or physics_ml_combination:
         final_category = "Hybrid"
 
         matched_terms = sorted(set(hybrid_terms + physics_terms + combined_ml_terms))
@@ -309,7 +366,19 @@ def classify_record(
         highest_category, highest_score = ranked_scores[0]
         second_score = ranked_scores[1][1]
 
-        if highest_score == 0:
+        if highest_score == 0 and excluded_detected:
+            final_category = "Excluded"
+            confidence = "High"
+            matched_terms = excluded_terms
+            reason = "Abstract mentions an excluded topic"
+
+        elif highest_score == 0 and no_method_detected:
+            final_category = "Excluded"
+            confidence = "Medium"
+            matched_terms = no_method_terms
+            reason = "No modelling method; observational or descriptive study"
+
+        elif highest_score == 0:
             final_category = "Unclassified"
             confidence = "Low"
             matched_terms = []
@@ -365,6 +434,12 @@ def classify_record(
         "Machine Learning Detected": ml_detected,
         "Deep Learning Detected": dl_detected,
         "Explicit Hybrid Detected": explicit_hybrid_detected,
+        "Statistical Priority Detected": statistical_priority_detected,
+        "Statistical Priority Terms": "; ".join(priority_terms),
+        "Excluded Detected": excluded_detected,
+        "Excluded Terms": "; ".join(excluded_terms),
+        "No Method Detected": no_method_detected,
+        "No Method Terms": "; ".join(no_method_terms),
         "Physics-based Terms": "; ".join(physics_terms),
         "Statistical Terms": "; ".join(statistical_terms),
         "Machine Learning Terms": "; ".join(ml_terms),
@@ -513,11 +588,12 @@ def create_yearly_statistics(
         valid_df.groupby([YEAR_COLUMN, "Final Category"])
         .size()
         .unstack(fill_value=0)
-        .reindex(columns=category_order, fill_value=0)
+        .reindex(columns=category_order + ["Excluded"], fill_value=0)
         .sort_index()
     )
 
-    yearly_counts["Total Publications"] = yearly_counts.sum(axis=1)
+    # Excluded records are reported but not counted in totals or shares.
+    yearly_counts["Total Publications"] = yearly_counts[category_order].sum(axis=1)
 
     yearly_counts.to_csv(
         YEARLY_COUNTS_OUTPUT,
@@ -539,7 +615,9 @@ def create_yearly_statistics(
         encoding="utf-8-sig",
     )
 
-    dl_by_year = valid_df.groupby(YEAR_COLUMN)["Deep Learning Detected"].agg(
+    included_df = valid_df.loc[valid_df["Final Category"] != "Excluded"]
+
+    dl_by_year = included_df.groupby(YEAR_COLUMN)["Deep Learning Detected"].agg(
         Deep_Learning_Publications="sum",
         Total_Publications="count",
     )

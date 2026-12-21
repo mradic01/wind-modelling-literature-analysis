@@ -1,0 +1,11 @@
+﻿Category Key,Measurement Source Category,Document Count,Percentage of Documents
+ground_based_measurements,Ground-based measurements,1075,16.623
+satellite_observations,Satellite observations,977,15.107
+ground_based_remote_sensing,Ground-based remote sensing,898,13.886
+generic_observational_data,Generic observational data,595,9.201
+reanalysis_data,Reanalysis data,536,8.288
+laboratory_and_wind_tunnel_measurements,Laboratory and wind-tunnel measurements,368,5.69
+numerical_model_data,Numerical weather model data,275,4.252
+upper_air_measurements,Upper-air measurements,224,3.464
+marine_measurements,Marine and offshore measurements,185,2.861
+airborne_and_uav_measurements,Airborne and UAV measurements,175,2.706

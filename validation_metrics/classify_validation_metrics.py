@@ -14,20 +14,11 @@ import pandas as pd
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
-INPUT_FILE = (
-    PROJECT_ROOT
-    / "data"
-    / "raw"
-    / "WoS_classified_filtrirano_s_graform_POLAZNI_PODATCI.xlsx"
-)
+INPUT_FILE = PROJECT_ROOT / "data" / "processed" / "WoS_classified.xlsx"
 
-INPUT_SHEET = "Podatci - gruba podjela "
+INPUT_SHEET = 0
 
-DICTIONARY_FILE = (
-    PROJECT_ROOT
-    / "config"
-    / "validation_metrics.json"
-)
+DICTIONARY_FILE = Path(__file__).resolve().parent / "validation_metrics.json"
 
 PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
 TABLES_DIR = PROJECT_ROOT / "output" / "tables"
@@ -62,6 +53,9 @@ CATEGORY_ORDER = [
     "Unclassified",
 ]
 
+# Excluded records are reported but not counted in totals or shares.
+EXCLUDED_CATEGORY = "Excluded"
+
 
 # ---------------------------------------------------------------------
 # TEXT PROCESSING
@@ -85,22 +79,24 @@ def normalize_text(value: Any) -> str:
     return text.strip()
 
 
-def phrase_present(text: str, phrase: str) -> bool:
+def compile_phrase(phrase: str) -> re.Pattern[str]:
     """
-    Match complete words and phrases.
+    Compile a pattern matching a complete word or phrase.
 
-    This avoids matching short abbreviations such as MSE or MAE
-    inside unrelated longer words.
+    Word boundaries avoid matching short abbreviations such as MSE
+    or MAE inside unrelated longer words. An optional trailing "s" or
+    "es" accepts plural forms such as "root mean square errors",
+    "RMSEs" or "positive biases".
     """
     normalized_phrase = normalize_text(phrase)
 
     pattern = (
         r"(?<![a-z0-9])"
         + re.escape(normalized_phrase)
-        + r"(?![a-z0-9])"
+        + r"(?:s|es)?(?![a-z0-9])"
     )
 
-    return re.search(pattern, text) is not None
+    return re.compile(pattern)
 
 
 def combine_text_fields(row: pd.Series) -> str:
@@ -165,6 +161,12 @@ def load_dictionary() -> dict[str, dict[str, Any]]:
                 f"Metric '{metric_key}' must contain a list of terms."
             )
 
+        if not isinstance(metric_data.get("exclude", []), list):
+            raise ValueError(
+                f"Metric '{metric_key}' must contain a list of "
+                "exclude phrases."
+            )
+
     return dictionary
 
 
@@ -172,25 +174,72 @@ def load_dictionary() -> dict[str, dict[str, Any]]:
 # CLASSIFICATION
 # ---------------------------------------------------------------------
 
+def compile_term_patterns(
+    dictionary: dict[str, dict[str, Any]],
+) -> list[tuple[str | None, str, re.Pattern[str]]]:
+    """
+    Compile (metric key, term, pattern) for every dictionary term.
+
+    Terms are ordered from longest to shortest so that longer metric
+    names are matched before the shorter names they contain, e.g.
+    "root mean square error" before "mean square error".
+
+    Exclude phrases get the metric key None: they are masked like
+    terms but not recorded, so "weights and biases" blocks "biases".
+    """
+    term_patterns = [
+        (metric_key, term, compile_phrase(term))
+        for metric_key, metric_data in dictionary.items()
+        for term in metric_data["terms"]
+    ]
+
+    term_patterns.extend(
+        (None, phrase, compile_phrase(phrase))
+        for metric_data in dictionary.values()
+        for phrase in metric_data.get("exclude", [])
+    )
+
+    return sorted(
+        term_patterns,
+        key=lambda item: len(normalize_text(item[1])),
+        reverse=True,
+    )
+
+
 def find_matches(
     text: str,
-    terms: list[str],
-) -> list[str]:
+    term_patterns: list[tuple[str | None, str, re.Pattern[str]]],
+) -> dict[str, list[str]]:
     """
-    Return all dictionary terms found in one publication.
+    Return the dictionary terms found in one publication, per metric.
+
+    Each matched span is masked before shorter terms are searched, so
+    "root mean square error" is not also counted as MSE and
+    "normalized mean absolute error" is not also counted as MAE.
     """
-    return sorted(
-        {
-            term
-            for term in terms
-            if phrase_present(text, term)
-        }
-    )
+    matches: dict[str, set[str]] = {}
+
+    for metric_key, term, pattern in term_patterns:
+        found = False
+
+        for match in pattern.finditer(text):
+            found = True
+            start, end = match.span()
+            text = text[:start] + "#" * (end - start) + text[end:]
+
+        if found and metric_key is not None:
+            matches.setdefault(metric_key, set()).add(term)
+
+    return {
+        metric_key: sorted(terms)
+        for metric_key, terms in matches.items()
+    }
 
 
 def classify_publication(
     text: str,
     dictionary: dict[str, dict[str, Any]],
+    term_patterns: list[tuple[str | None, str, re.Pattern[str]]],
 ) -> dict[str, Any]:
     """
     Detect all validation metrics mentioned in one publication.
@@ -204,12 +253,14 @@ def classify_publication(
 
     result: dict[str, Any] = {}
 
+    metric_matches = find_matches(
+        text=text,
+        term_patterns=term_patterns,
+    )
+
     for metric_key, metric_data in dictionary.items():
         label = metric_data["label"]
-        matches = find_matches(
-            text=text,
-            terms=metric_data["terms"],
-        )
+        matches = metric_matches.get(metric_key, [])
 
         detected = bool(matches)
 
@@ -314,6 +365,8 @@ def create_counts_matrix(
 ) -> pd.DataFrame:
     """
     Create the Metric × Modelling Category count matrix.
+
+    The Excluded column is shown for reference and is not part of Total.
     """
     rows: list[dict[str, Any]] = []
 
@@ -345,6 +398,13 @@ def create_counts_matrix(
         row["Total"] = sum(
             row[category]
             for category in CATEGORY_ORDER
+        )
+
+        row[EXCLUDED_CATEGORY] = int(
+            (
+                classified_df[CATEGORY_COLUMN].eq(EXCLUDED_CATEGORY)
+                & classified_df[detected_column].fillna(False).astype(bool)
+            ).sum()
         )
 
         rows.append(row)
@@ -571,6 +631,8 @@ def main() -> None:
         axis=1,
     )
 
+    term_patterns = compile_term_patterns(dictionary)
+
     classification_results = df[
         "Validation Analysis Text"
     ].apply(
@@ -578,6 +640,7 @@ def main() -> None:
             classify_publication(
                 text=text,
                 dictionary=dictionary,
+                term_patterns=term_patterns,
             )
         )
     )
@@ -596,8 +659,17 @@ def main() -> None:
         engine="openpyxl",
     )
 
+    included_df = classified_df.loc[
+        classified_df[CATEGORY_COLUMN].ne(EXCLUDED_CATEGORY)
+    ]
+
+    print(
+        "Publications analysed (excluding "
+        f"'{EXCLUDED_CATEGORY}'): {len(included_df):,}"
+    )
+
     overall_counts = create_overall_counts(
-        classified_df=classified_df,
+        classified_df=included_df,
         dictionary=dictionary,
     )
 
@@ -608,10 +680,10 @@ def main() -> None:
 
     percentage_matrix = create_percentage_matrix(
         counts_matrix=counts_matrix,
-        classified_df=classified_df,
+        classified_df=included_df,
     )
 
-    unmatched_df = create_unmatched_publications(classified_df)
+    unmatched_df = create_unmatched_publications(included_df)
 
     save_analysis_workbook(
         overall_counts=overall_counts,
@@ -621,7 +693,7 @@ def main() -> None:
     )
 
     detected_count = int(
-        classified_df[
+        included_df[
             "Validation Metric Detected"
         ].sum()
     )
@@ -631,12 +703,12 @@ def main() -> None:
     print(
         "\nPublications with at least one metric detected: "
         f"{detected_count:,} "
-        f"({100 * detected_count / len(classified_df):.2f}%)"
+        f"({100 * detected_count / len(included_df):.2f}%)"
     )
 
     print(
         "Publications without a detected metric: "
-        f"{len(classified_df) - detected_count:,}"
+        f"{len(included_df) - detected_count:,}"
     )
 
     print("\nMetric distribution:")

@@ -6,7 +6,12 @@
       "root mean square error",
       "root-mean-square error",
       "root mean squared error",
-      "root-mean-squared error"
+      "root-mean-squared error",
+      "rmsd",
+      "root mean square deviation",
+      "root-mean-square deviation",
+      "root mean squared deviation",
+      "root-mean-squared deviation"
     ]
   },
 
@@ -58,16 +63,113 @@
     "terms": [
       "mape",
       "mean absolute percentage error",
-      "mean absolute percent error"
+      "mean absolute percent error",
+      "mapd",
+      "mean absolute percentage deviation"
+    ]
+  },
+
+  "bias": {
+    "label": "Bias",
+    "terms": [
+      "mbe",
+      "mean bias error",
+      "mean bias",
+      "normalized mean bias",
+      "normalised mean bias",
+      "nmb",
+      "fractional bias",
+      "geometric mean bias",
+
+      "systematic bias",
+      "positive bias",
+      "negative bias",
+      "small bias",
+      "low bias",
+      "large bias",
+      "warm bias",
+      "cold bias",
+      "wet bias",
+      "dry bias",
+
+      "wind speed bias",
+      "wind direction bias",
+      "speed bias",
+      "direction bias",
+      "intensity bias",
+
+      "bias of",
+      "biases of",
+      "bias was",
+      "biases were",
+      "bias is",
+      "biases are",
+      "bias in",
+      "biases in"
+    ],
+    "exclude": [
+      "weights and biases",
+      "weight and bias",
+      "weights and bias",
+      "wind-induced bias",
+      "station-induced bias"
+    ]
+  },
+
+  "relative_error": {
+    "label": "Relative error",
+    "terms": [
+      "relative error",
+      "mean relative error",
+      "average relative error",
+      "mre",
+      "mean absolute relative error",
+      "mare",
+      "relative mean absolute error",
+      "rmae",
+      "relative root mean square error",
+      "relative root mean squared error",
+      "relative rmse",
+      "rrmse",
+      "relative deviation"
+    ]
+  },
+
+  "probabilistic": {
+    "label": "Probabilistic/interval",
+    "terms": [
+      "crps",
+      "continuous ranked probability score",
+
+      "brier score",
+
+      "picp",
+      "prediction interval coverage probability",
+      "pinaw",
+      "prediction interval normalized average width",
+      "prediction interval normalised average width",
+      "cwc",
+      "coverage width-based criterion",
+      "coverage width based criterion",
+      "coverage width criterion",
+      "average coverage error",
+      "interval coverage",
+
+      "winkler score",
+      "pinball loss",
+      "quantile loss",
+      "quantile score",
+
+      "energy score",
+      "variogram score",
+      "logarithmic score",
+      "ignorance score"
     ]
   },
 
   "other": {
     "label": "Other",
     "terms": [
-      "mbe",
-      "mean bias error",
-
       "nrmse",
       "normalized rmse",
       "normalised rmse",
@@ -96,6 +198,29 @@
       "msle",
       "mean squared logarithmic error",
 
+      "mean error",
+      "normalized mean error",
+      "normalised mean error",
+      "nme",
+
+      "maximum error",
+      "maximum absolute error",
+
+      "median absolute error",
+
+      "mean squared deviation",
+
+      "scatter index",
+
+      "theil's u",
+      "theil u",
+      "theil inequality coefficient",
+
+      "explained variance",
+      "explained variance score",
+
+      "geometric variance",
+
       "index of agreement",
       "willmott index",
       "willmott's index",
@@ -110,27 +235,30 @@
 
       "skill score",
       "forecast skill score",
+      "fractions skill score",
+      "fraction skill score",
+      "fss",
+      "heidke skill score",
+      "hss",
+      "peirce skill score",
+      "true skill statistic",
 
-      "fractional bias",
-      "fac2",
       "factor of two",
-
-      "crps",
-      "continuous ranked probability score",
-
-      "brier score",
-
-      "median absolute error",
+      "fac2",
 
       "false alarm ratio",
 
       "critical success index",
       "csi",
 
+      "threat score",
       "equitable threat score",
       "ets",
 
       "probability of detection",
+
+      "kappa coefficient",
+      "cohen's kappa",
 
       "f1-score",
       "f1 score",
@@ -138,6 +266,8 @@
       "roc-auc",
       "roc auc",
       "area under the roc curve",
+
+      "wasserstein distance",
 
       "ssim",
       "structural similarity index",
