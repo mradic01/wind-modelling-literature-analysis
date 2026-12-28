@@ -4,3 +4,4 @@ __pycache__/
 ~$*
 data/
 output/figures/
+ai_method_classification/input/WoS_classified.xlsx

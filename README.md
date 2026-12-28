@@ -22,13 +22,28 @@ The analysis is divided into two parts:
 ```
 config/ai_methods.json                      method dictionary (4 families, 56 methods)
 ai_method_classification/classify_ai_methods.py
-ai_method_classification/input/             input records (refined corpus, 6,467 records)
+ai_method_classification/input/             record identifiers of the refined corpus (6,467 records)
 ai_method_evolution/build_heatmap_table.py  builds the method-by-period table
 ai_method_evolution/create_heatmap.py       draws the temporal heatmap
 ai_method_evolution/input/                  table produced by build_heatmap_table.py
 output/ai_method_classification/            classified records, method and family counts
 output/ai_method_evolution/                 temporal heatmap
 ```
+
+## Data
+
+The input records (title and abstract of the 6,467 publications, with the
+modelling-paradigm category assigned on the `literature-analysis` branch) are
+not redistributed, in line with the Clarivate terms of use.
+`ai_method_classification/input/WoS_record_ids.xlsx` lists the accession
+number (UT), DOI, title, publication year and paradigm category of every
+record. The classified table in `output/ai_method_classification/` contains
+the same identifiers together with all AI-method columns, but no abstracts.
+
+To re-run the classification, save the classified corpus produced on the
+`literature-analysis` branch (`WoS_classified.xlsx`, which includes the
+abstracts) as `ai_method_classification/input/WoS_classified.xlsx`; this
+path is ignored by Git.
 
 ## Method
 

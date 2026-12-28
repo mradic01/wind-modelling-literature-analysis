@@ -20,11 +20,11 @@ INPUT_FILE = (
     PROJECT_ROOT
     / "ai_method_classification"
     / "input"
-    / "WoS_classified_filtrirano_s_graform_POLAZNI_PODATCI.xlsx"
+    / "WoS_classified.xlsx"
 )
 
-# Traženi sheet. Skripta tolerira razliku u završnim razmacima.
-INPUT_SHEET = "Podatci - gruba podjela"
+# Sheet holding the records; None = first sheet of the workbook.
+INPUT_SHEET: str | None = None
 
 DICTIONARY_FILE = (
     PROJECT_ROOT
@@ -843,7 +843,7 @@ def create_method_figure(
 
 def resolve_sheet_name(
     input_file: Path,
-    requested_sheet: str,
+    requested_sheet: str | None,
 ) -> str:
     """
     Find the requested sheet while ignoring leading/trailing whitespace
@@ -853,6 +853,9 @@ def resolve_sheet_name(
         input_file,
         engine="openpyxl",
     )
+
+    if requested_sheet is None:
+        return excel_file.sheet_names[0]
 
     normalized_requested = requested_sheet.strip().casefold()
 

@@ -2,12 +2,9 @@
 
 Reads the classified publication table produced by
 ai_method_classification/classify_ai_methods.py and writes a workbook with
-two sheets:
-
-- "Data":    the classified publication table (unchanged);
-- "Heatmap": number of publications per AI method and publication period
-             (2005-2009, 2010-2014, 2015-2019, 2020-2025), limited to the
-             25 methods with the highest total within these periods.
+one sheet, "Heatmap": number of publications per AI method and publication
+period (2005-2009, 2010-2014, 2015-2019, 2020-2025), limited to the 25
+methods with the highest total within these periods.
 
 Records from 2026 are not included because the database was accessed before
 the end of that publication year.
@@ -63,7 +60,6 @@ def main() -> None:
 
     OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
     with pd.ExcelWriter(OUTPUT_FILE, engine="openpyxl") as writer:
-        df.to_excel(writer, sheet_name="Data", index=False)
         table.to_excel(writer, sheet_name="Heatmap", index=False)
 
     print(f"Saved: {OUTPUT_FILE}")
