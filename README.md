@@ -40,10 +40,12 @@ number (UT), DOI, title, publication year and paradigm category of every
 record. The classified table in `output/ai_method_classification/` contains
 the same identifiers together with all AI-method columns, but no abstracts.
 
-To re-run the classification, save the classified corpus produced on the
-`literature-analysis` branch (`WoS_classified.xlsx`, which includes the
-abstracts) as `ai_method_classification/input/WoS_classified.xlsx`; this
-path is ignored by Git.
+To re-run the classification, first run `modelling_categories/classify.py`
+on the `literature-analysis` branch with your own Web of Science export; it
+writes `data/processed/WoS_classified.xlsx`, which still contains the
+abstracts (the copy committed under `output/` on that branch does not). Save
+that file as `ai_method_classification/input/WoS_classified.xlsx`; this path
+is ignored by Git.
 
 ## Method
 
