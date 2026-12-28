@@ -80,8 +80,8 @@ Physics-based, 731 Statistical, 505 Machine Learning, 333 Hybrid,
 150 records to one of the four modelling categories and 36 records to
 `Unclassified`, giving the final distribution reported in the manuscript
 (2,390 / 814 / 511 / 335 / 644 / 1,773). The outputs in this repository
-correspond to the automated stage; the manual decisions are documented in
-the manuscript.
+correspond to the automated stage. The individual manual decisions were not
+retained as a separate table; only the aggregate counts above are available.
 
 ## Outputs
 
