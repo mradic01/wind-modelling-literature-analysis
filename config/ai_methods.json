@@ -1,0 +1,498 @@
+{
+  "deep_learning": {
+    "label": "Deep Learning",
+    "methods": {
+      "lstm": {
+        "label": "LSTM",
+        "terms": [
+          "long short term memory",
+          "long short term memory network",
+          "long short-term memory",
+          "long short-term memory network",
+          "long-short-term memory",
+          "lstm",
+          "lstm model",
+          "lstm models",
+          "lstm network",
+          "lstm-based"
+        ]
+      },
+      "convolutional_neural_network": {
+        "label": "Convolutional Neural Network",
+        "terms": [
+          "cnn model",
+          "cnn models",
+          "cnn-based",
+          "convolution neural network",
+          "convolutional neural network",
+          "convolutional neural networks",
+          "deep convolutional neural network"
+        ]
+      },
+      "attention_mechanism": {
+        "label": "Attention Mechanism",
+        "terms": [
+          "attention layer",
+          "attention mechanism",
+          "attention mechanisms",
+          "multi-head attention",
+          "multihead attention",
+          "self-attention mechanism"
+        ]
+      },
+      "gru": {
+        "label": "GRU",
+        "terms": [
+          "gated recurrent unit",
+          "gated recurrent units",
+          "gated-recurrent-unit",
+          "gru",
+          "gru model",
+          "gru network",
+          "gru-based"
+        ]
+      },
+      "bidirectional_lstm": {
+        "label": "BiLSTM",
+        "terms": [
+          "bi-directional long short-term memory",
+          "bi-lstm",
+          "bidirectional long short term memory",
+          "bidirectional long short-term memory",
+          "bidirectional lstm",
+          "bilstm"
+        ]
+      },
+      "recurrent_neural_network": {
+        "label": "Recurrent Neural Network",
+        "terms": [
+          "deep recurrent neural network",
+          "recurrent neural network",
+          "recurrent neural networks",
+          "rnn models",
+          "rnn-based"
+        ]
+      },
+      "deep_neural_network": {
+        "label": "Deep Neural Network",
+        "terms": [
+          "deep neural network",
+          "deep neural networks",
+          "dnn model",
+          "dnn models"
+        ]
+      },
+      "convlstm": {
+        "label": "ConvLSTM",
+        "terms": [
+          "conv-lstm",
+          "convlstm",
+          "convolutional long short term memory",
+          "convolutional long short-term memory",
+          "convolutional lstm"
+        ]
+      },
+      "autoencoder": {
+        "label": "Autoencoder",
+        "terms": [
+          "auto-encoder",
+          "autoencoder",
+          "autoencoders",
+          "stacked autoencoder"
+        ]
+      },
+      "transformer": {
+        "label": "Transformer",
+        "terms": [
+          "transformer architecture",
+          "transformer model",
+          "transformer models",
+          "transformer network",
+          "transformer networks",
+          "transformer-based"
+        ]
+      },
+      "generative_adversarial_network": {
+        "label": "Generative Adversarial Network",
+        "terms": [
+          "gan model",
+          "gan-based",
+          "generative adversarial network",
+          "generative adversarial networks"
+        ]
+      },
+      "cnn_lstm": {
+        "label": "CNN-LSTM",
+        "terms": [
+          "cnn-lstm",
+          "convolutional neural network-lstm"
+        ]
+      },
+      "graph_neural_network": {
+        "label": "Graph Neural Network",
+        "terms": [
+          "gnn model",
+          "gnn models",
+          "gnn-based",
+          "graph neural network",
+          "graph neural networks"
+        ]
+      },
+      "temporal_convolutional_network": {
+        "label": "Temporal Convolutional Network",
+        "terms": [
+          "tcn model",
+          "temporal convolution network",
+          "temporal convolutional network",
+          "temporal convolutional networks"
+        ]
+      },
+      "deep_belief_network": {
+        "label": "Deep Belief Network",
+        "terms": [
+          "dbn model",
+          "deep belief network"
+        ]
+      },
+      "graph_convolutional_network": {
+        "label": "Graph Convolutional Network",
+        "terms": [
+          "graph convolution network",
+          "graph convolutional network",
+          "graph convolutional networks"
+        ]
+      },
+      "variational_autoencoder": {
+        "label": "Variational Autoencoder",
+        "terms": [
+          "variational autoencoder"
+        ]
+      },
+      "vision_transformer": {
+        "label": "Vision Transformer",
+        "terms": [
+          "vision transformer"
+        ]
+      },
+      "restricted_boltzmann_machine": {
+        "label": "Restricted Boltzmann Machine",
+        "terms": [
+          "restricted boltzmann machine"
+        ]
+      }
+    }
+  },
+  "artificial_neural_networks": {
+    "label": "Artificial Neural Networks",
+    "methods": {
+      "artificial_neural_network": {
+        "label": "Artificial Neural Network",
+        "terms": [
+          "ann based",
+          "ann model",
+          "ann models",
+          "ann-based",
+          "artificial neural network",
+          "artificial neural networks"
+        ]
+      },
+      "multilayer_perceptron": {
+        "label": "Multilayer Perceptron",
+        "terms": [
+          "mlp",
+          "mlp model",
+          "multi-layer perceptron",
+          "multilayer perceptron",
+          "multilayer perceptrons"
+        ]
+      },
+      "backpropagation_neural_network": {
+        "label": "Backpropagation Neural Network",
+        "terms": [
+          "back propagation neural network",
+          "back-propagation neural network",
+          "backpropagation network",
+          "backpropagation neural network",
+          "bp neural network",
+          "bpnn"
+        ]
+      },
+      "extreme_learning_machine": {
+        "label": "Extreme Learning Machine",
+        "terms": [
+          "elm-based",
+          "extreme learning machine",
+          "extreme learning machines"
+        ]
+      },
+      "radial_basis_function_network": {
+        "label": "Radial Basis Function Network",
+        "terms": [
+          "radial basis function network",
+          "radial basis function neural network",
+          "rbf neural network",
+          "rbfn"
+        ]
+      },
+      "elman_neural_network": {
+        "label": "Elman Neural Network",
+        "terms": [
+          "elman network",
+          "elman neural network"
+        ]
+      },
+      "wavelet_neural_network": {
+        "label": "Wavelet Neural Network",
+        "terms": [
+          "wavelet neural network",
+          "wavelet neural networks",
+          "wnn"
+        ]
+      },
+      "echo_state_network": {
+        "label": "Echo State Network",
+        "terms": [
+          "echo state network",
+          "echo state networks",
+          "esn model"
+        ]
+      },
+      "feedforward_neural_network": {
+        "label": "Feedforward Neural Network",
+        "terms": [
+          "feedforward neural networks"
+        ]
+      }
+    }
+  },
+  "classical_machine_learning": {
+    "label": "Classical Machine Learning",
+    "methods": {
+      "linear_regression": {
+        "label": "Linear Regression",
+        "terms": [
+          "linear regression",
+          "multiple linear regression",
+          "multivariate linear regression"
+        ]
+      },
+      "support_vector_machine": {
+        "label": "Support Vector Machine",
+        "terms": [
+          "support vector machine",
+          "support vector machines",
+          "svm"
+        ]
+      },
+      "random_forest": {
+        "label": "Random Forest",
+        "terms": [
+          "random forest",
+          "random forest algorithm",
+          "random forest model",
+          "random forest regression",
+          "random forests"
+        ]
+      },
+      "support_vector_regression": {
+        "label": "Support Vector Regression",
+        "terms": [
+          "support vector regression",
+          "support vector regressor",
+          "svr"
+        ]
+      },
+      "gaussian_process": {
+        "label": "Gaussian Process",
+        "terms": [
+          "gaussian process",
+          "gaussian process regression",
+          "gaussian processes"
+        ]
+      },
+      "xgboost": {
+        "label": "XGBoost",
+        "terms": [
+          "extreme gradient boosting",
+          "xgboost"
+        ]
+      },
+      "fuzzy_logic": {
+        "label": "Fuzzy Logic",
+        "terms": [
+          "fuzzy inference system",
+          "fuzzy logic",
+          "fuzzy model",
+          "fuzzy modeling"
+        ]
+      },
+      "gradient_boosting": {
+        "label": "Gradient Boosting",
+        "terms": [
+          "gbm",
+          "gradient boosting",
+          "gradient boosting machine"
+        ]
+      },
+      "decision_tree": {
+        "label": "Decision Tree",
+        "terms": [
+          "decision tree",
+          "decision tree regression",
+          "decision tree regressor",
+          "decision trees",
+          "regression tree",
+          "regression trees"
+        ]
+      },
+      "k_nearest_neighbours": {
+        "label": "K-Nearest Neighbours",
+        "terms": [
+          "k-nearest neighbor",
+          "k-nearest neighbors",
+          "k-nearest neighbours",
+          "knn"
+        ]
+      },
+      "anfis": {
+        "label": "ANFIS",
+        "terms": [
+          "adaptive neuro fuzzy inference system",
+          "adaptive neuro-fuzzy inference system",
+          "anfis",
+          "neuro fuzzy inference system",
+          "neuro-fuzzy inference system"
+        ]
+      },
+      "ridge_regression": {
+        "label": "Ridge Regression",
+        "terms": [
+          "ridge regression"
+        ]
+      },
+      "lightgbm": {
+        "label": "LightGBM",
+        "terms": [
+          "light gradient boosting machine",
+          "lightgbm"
+        ]
+      },
+      "adaboost": {
+        "label": "AdaBoost",
+        "terms": [
+          "adaboost",
+          "adaptive boosting"
+        ]
+      },
+      "catboost": {
+        "label": "CatBoost",
+        "terms": [
+          "catboost",
+          "categorical boosting"
+        ]
+      },
+      "bayesian_regression": {
+        "label": "Bayesian Regression",
+        "terms": [
+          "bayesian linear regression",
+          "bayesian regression",
+          "bayesian ridge regression"
+        ]
+      },
+      "lasso_regression": {
+        "label": "LASSO Regression",
+        "terms": [
+          "lasso regression",
+          "least absolute shrinkage and selection operator"
+        ]
+      },
+      "elastic_net": {
+        "label": "Elastic Net",
+        "terms": [
+          "elastic net"
+        ]
+      },
+      "extra_trees": {
+        "label": "Extra Trees",
+        "terms": [
+          "extra trees"
+        ]
+      },
+      "naive_bayes": {
+        "label": "Naive Bayes",
+        "terms": [
+          "naive bayes"
+        ]
+      }
+    }
+  },
+  "physics_informed_and_hybrid_ai": {
+    "label": "Physics-Informed and Hybrid AI",
+    "methods": {
+      "physics_informed_neural_network": {
+        "label": "Physics-Informed Neural Network",
+        "terms": [
+          "physics informed neural network",
+          "physics-informed neural network",
+          "physics-informed neural networks",
+          "pinn",
+          "pinn model",
+          "pinn-based"
+        ]
+      },
+      "hybrid_ai_model": {
+        "label": "Hybrid AI Model",
+        "terms": [
+          "hybrid deep learning approach",
+          "hybrid deep learning model",
+          "hybrid machine learning approach",
+          "hybrid neural network model"
+        ]
+      },
+      "physics_constrained_machine_learning": {
+        "label": "Physics-Constrained Machine Learning",
+        "terms": [
+          "physics-constrained machine learning"
+        ]
+      },
+      "physics_guided_machine_learning": {
+        "label": "Physics-Guided Machine Learning",
+        "terms": [
+          "physics-guided machine learning"
+        ]
+      },
+      "ai_cfd_hybrid": {
+        "label": "AI-CFD Hybrid",
+        "terms": [
+          "ai-cfd hybrid",
+          "cfd-ai hybrid",
+          "hybrid cfd-machine learning"
+        ]
+      },
+      "ai_nwp_hybrid": {
+        "label": "AI-NWP Hybrid",
+        "terms": [
+          "ai-nwp hybrid",
+          "nwp-ai hybrid",
+          "hybrid nwp-machine learning"
+        ]
+      },
+      "ai_wrf_hybrid": {
+        "label": "AI-WRF Hybrid",
+        "terms": [
+          "ai-wrf hybrid",
+          "wrf-ai hybrid",
+          "hybrid wrf-machine learning"
+        ]
+      },
+      "knowledge_guided_machine_learning": {
+        "label": "Knowledge-Guided Machine Learning",
+        "terms": [
+          "knowledge-guided machine learning",
+          "knowledge guided machine learning",
+          "knowledge-guided neural network"
+        ]
+      }
+    }
+  }
+}

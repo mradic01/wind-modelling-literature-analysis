@@ -18,8 +18,8 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 INPUT_FILE = (
     PROJECT_ROOT
-    / "data"
-    / "raw"
+    / "ai_method_classification"
+    / "input"
     / "WoS_classified_filtrirano_s_graform_POLAZNI_PODATCI.xlsx"
 )
 
@@ -32,9 +32,9 @@ DICTIONARY_FILE = (
     / "ai_methods.json"
 )
 
-PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
-TABLES_DIR = PROJECT_ROOT / "output" / "tables"
-FIGURES_DIR = PROJECT_ROOT / "output" / "figures"
+PROCESSED_DIR = PROJECT_ROOT / "output" / "ai_method_classification"
+TABLES_DIR = PROJECT_ROOT / "output" / "ai_method_classification"
+FIGURES_DIR = PROJECT_ROOT / "output" / "ai_method_classification"
 
 CLASSIFIED_OUTPUT = (
     PROCESSED_DIR
