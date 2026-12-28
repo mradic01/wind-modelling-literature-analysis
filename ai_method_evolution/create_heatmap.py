@@ -300,7 +300,7 @@ fig.savefig(
 
 plt.show()
 
-print("Izrađene datoteke:")
+print("Output files:")
 print(f"  {OUTPUT_NAME}.png")
 print(f"  {OUTPUT_NAME}.pdf")
 print(f"  {OUTPUT_NAME}.svg")
