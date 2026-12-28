@@ -91,8 +91,21 @@ components described above; summary tables (category counts by year,
 measurement-source counts, source-by-category matrix, validation-metric
 matrix) are provided in `output/tables`.
 
-The original Web of Science bibliographic export is not included in this
-repository.
+## Data
+
+The Web of Science export used for the analysis (6,467 records with
+abstracts) is not redistributed, in line with the Clarivate terms of use.
+`modelling_categories/input/WoS_record_ids.xlsx` lists the accession number
+(UT), DOI, title, publication year, source and document type of every record,
+so the corpus can be retrieved again from the Web of Science Core Collection.
+The classified tables in `output/` contain the same identifiers together with
+all classification columns, but no abstracts or other full-record fields.
+
+To re-run the workflow, export the records from the Web of Science (full
+record, Excel format) and save the file as
+`modelling_categories/input/WoS.xlsx`; this path is ignored by Git. The
+scripts then regenerate the classified tables in `data/processed/` and the
+summary tables in `output/tables/`.
 
 ## Requirements
 
