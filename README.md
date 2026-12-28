@@ -45,8 +45,10 @@ validation metrics.
 
 ## Classification procedure
 
-The analyses use rule-based keyword matching applied to bibliographic
-information from the Web of Science records. Matching is case-insensitive
+The analyses use rule-based term matching applied to the title and abstract
+of the Web of Science records. The scripts also read the `Author Keywords`
+and `Keywords Plus` columns, but these fields are empty in the exported
+dataset and therefore contribute no evidence. Matching is case-insensitive
 and restricted to whole terms bounded by non-alphanumeric characters.
 Classification dictionaries are included alongside the corresponding scripts
 to make the classification criteria transparent.
