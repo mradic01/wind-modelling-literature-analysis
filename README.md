@@ -36,9 +36,11 @@ The input records (title and abstract of the 6,467 publications, with the
 modelling-paradigm category assigned on the `literature-analysis` branch) are
 not redistributed, in line with the Clarivate terms of use.
 `ai_method_classification/input/WoS_record_ids.xlsx` lists the accession
-number (UT), DOI, title, publication year and paradigm category of every
+number (UT), DOI, title, publication year, source and document type of every
 record. The classified table in `output/ai_method_classification/` contains
-the same identifiers together with all AI-method columns, but no abstracts.
+the same identifiers together with all AI-method columns, but no abstracts
+and no modelling-paradigm columns; the paradigm classification is kept on
+the `literature-analysis` branch and can be joined on the UT column.
 
 To re-run the classification, first run `modelling_categories/classify.py`
 on the `literature-analysis` branch with your own Web of Science export; it
